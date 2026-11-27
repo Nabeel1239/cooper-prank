@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>COOPER // SYSTEM BREACH SIMULATION</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020604;color:#39ff88;font-family:Consolas,Monaco,"Courier New",monospace}
+body{position:relative;touch-action:manipulation}
+#tapOverlay{
+ position:fixed;inset:0;z-index:200;background:#020604;color:#39ff88;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ font-family:Consolas,Monaco,"Courier New",monospace;cursor:pointer;
+}
+#tapOverlay.hidden{display:none}
+
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,255,100,.035) 0px,rgba(0,255,100,.035) 1px,transparent 2px,transparent 4px);
+}
+body:after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:51;
+  box-shadow:inset 0 0 120px rgba(0,255,90,.12),inset 0 0 300px #000;
+}
+canvas{position:fixed;inset:0;opacity:.16}
+#app{position:relative;z-index:2;width:100%;height:100%;padding:18px;display:flex;flex-direction:column}
+.top{
+  border:1px solid #1cff70;background:rgba(0,15,8,.82);padding:10px 14px;
+  display:flex;justify-content:space-between;align-items:center;box-shadow:0 0 18px #00ff6630
+}
+.brand{font-weight:bold;letter-spacing:2px}.live{color:#ff334d;animation:blink .7s infinite}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;flex:1;min-height:0;margin-top:14px}
+.panel{border:1px solid #15964b;background:rgba(0,10,6,.82);padding:14px;min-height:0;box-shadow:0 0 16px #00ff4415}
+.panel h2{font-size:14px;margin:0 0 10px;color:#8affb5;letter-spacing:1px}
+#terminal{height:100%;overflow:hidden;font-size:13px;line-height:1.5}
+.line{white-space:pre-wrap}.dim{color:#4f9f71}.warn{color:#ffd447}.bad{color:#ff4059}.good{color:#39ff88}
+.progress{height:18px;border:1px solid #25ff76;margin:8px 0 14px;padding:2px}
+.bar{height:100%;width:0;background:#25ff76;box-shadow:0 0 12px #25ff76;transition:width .25s}
+.stat{display:flex;justify-content:space-between;border-bottom:1px solid #0e4a29;padding:7px 0;font-size:13px}
+.big{font-size:28px;color:#ff304f;text-shadow:0 0 15px #ff304f;margin:8px 0}
+.red{border-color:#ff304f;box-shadow:0 0 25px #ff304f25}
+#reveal{
+ position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:100;display:none;
+ align-items:center;justify-content:center;text-align:center;padding:20px
+}
+.card{max-width:650px;border:2px solid #39ff88;background:#031108;padding:35px;box-shadow:0 0 45px #00ff6655}
+.card h1{font-size:42px;color:#39ff88;margin:0 0 12px}
+.card p{color:#c7ffe0;font-family:Arial,sans-serif;font-size:17px;line-height:1.6}
+button{background:#39ff88;border:0;padding:13px 25px;font:bold 15px Consolas;cursor:pointer}
+@keyframes blink{50%{opacity:.25}}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.panel:nth-child(2){display:none}.top{font-size:11px}.line{font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div id="tapOverlay">
+  <div>
+    <div style="font-size:14px;letter-spacing:2px;color:#39ff88">COOPER SECURITY CONSOLE</div>
+    <div style="margin-top:12px;font-size:12px;color:#9be9b8">TAP TO OPEN SECURE DISPLAY</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="top">
+    <div class="brand">◈ COOPER // REMOTE SECURITY CONSOLE</div>
+    <div class="live">● CRITICAL INTRUSION</div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>LIVE TERMINAL — UNAUTHORIZED SESSION</h2>
+      <div id="terminal"></div>
+    </section>
+
+    <section class="panel red">
+      <h2>DEVICE STATUS</h2>
+      <div class="big">SYSTEM COMPROMISED</div>
+      <div class="progress"><div id="bar" class="bar"></div></div>
+      <div class="stat"><span>NETWORK</span><span class="bad">BREACHED</span></div>
+      <div class="stat"><span>FIREWALL</span><span class="bad">BYPASSED</span></div>
+      <div class="stat"><span>FILES</span><span id="files">0</span></div>
+      <div class="stat"><span>THREAT LEVEL</span><span class="bad">CRITICAL</span></div>
+      <div class="stat"><span>SESSION</span><span class="warn">ACTIVE</span></div>
+    </section>
+  </div>
+</div>
+
+<div id="reveal">
+  <div class="card">
+    <h1>😂 GOT YOU!</h1>
+    <p>This was only a <b>fake hacking simulation</b> running inside this webpage.</p>
+    <p>No files were accessed, no passwords were collected, and nothing was actually hacked.</p>
+    <button onclick="location.reload()">RUN IT AGAIN</button>
+  </div>
+</div>
+
+<script>
+const terminal=document.getElementById("terminal");
+const bar=document.getElementById("bar");
+const files=document.getElementById("files");
+const reveal=document.getElementById("reveal");
+
+const lines=[
+ "[BOOT] Initializing remote security console...",
+ "[NET] Scanning local network interfaces...",
+ "[NET] Suspicious session detected.",
+ "[AUTH] Attempting privilege escalation...",
+ "[AUTH] Administrative boundary bypassed.",
+ "[FIREWALL] Rule table modified.",
+ "[SCAN] Searching user directories...",
+ "[SCAN] Documents directory indexed.",
+ "[SCAN] Desktop directory indexed.",
+ "[SCAN] Downloads directory indexed.",
+ "[SYS] Encryptor module loaded.",
+ "[WARN] Endpoint protection response delayed.",
+ "[SYS] Establishing secure command channel...",
+ "[TRANSFER] Preparing simulated data stream...",
+ "[WARN] Critical security event detected.",
+ "[SYS] Locking down remote session..."
+];
+
+const fakeFiles=[
+ "Desktop\\project_notes.txt",
+ "Documents\\School\\Maths.pdf",
+ "Documents\\Projects\\COOPER\\config.json",
+ "Downloads\\installer.exe",
+ "Pictures\\wallpaper.jpg",
+ "Desktop\\calculator.py",
+ "Documents\\personal\\backup.zip"
+];
+
+let i=0,p=0,f=0;
+
+function addLine(t,cls=""){
+ const d=document.createElement("div");
+ d.className="line "+cls;
+ d.textContent=t;
+ terminal.appendChild(d);
+ while(terminal.children.length>25) terminal.removeChild(terminal.firstChild);
+}
+
+function tick(){
+ if(i<lines.length){
+   let cls=lines[i].includes("WARN")?"warn":lines[i].includes("bypass")||lines[i].includes("BREACH")?"bad":"good";
+   addLine(lines[i],cls);
+   i++;
+ }
+ p=Math.min(100,p+Math.floor(Math.random()*7)+3);
+ bar.style.width=p+"%";
+ f=Math.min(fakeFiles.length,Math.floor(p/13));
+ files.textContent=f+" indexed";
+ if(f>0 && f<=fakeFiles.length && Math.random()<.7) addLine("[INDEX] "+fakeFiles[f-1],"dim");
+ if(p>=100){
+   addLine("[CRITICAL] SIMULATION COMPLETE.","bad");
+   addLine("[SYSTEM] DISPLAYING INCIDENT REPORT...","warn");
+   setTimeout(()=>reveal.style.display="flex",1200);
+   return;
+ }
+ setTimeout(tick,650);
+}
+
+const c=document.getElementById("matrix"),ctx=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();addEventListener("resize",resize);
+const chars="01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%";
+let cols=Math.floor(innerWidth/14), drops=Array(cols).fill(1);
+function matrix(){
+ ctx.fillStyle="rgba(0,5,2,.12)";ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="#39ff88";ctx.font="13px monospace";
+ for(let x=0;x<drops.length;x++){
+   const ch=chars[Math.floor(Math.random()*chars.length)];
+   ctx.fillText(ch,x*14,drops[x]*14);
+   if(drops[x]*14>c.height && Math.random()>.975)drops[x]=0;
+   drops[x]++;
+ }
+}
+setInterval(matrix,55);
+
+const tapOverlay=document.getElementById("tapOverlay");
+async function enterFullscreen(){
+  try{
+    const el=document.documentElement;
+    if(el.requestFullscreen) await el.requestFullscreen({navigationUI:"hide"});
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }catch(e){}
+  tapOverlay.classList.add("hidden");
+  tick();
+}
+tapOverlay.addEventListener("pointerdown", enterFullscreen, {once:true});
+tapOverlay.addEventListener("click", enterFullscreen, {once:true});
+
+// Also attempt fullscreen on the first interaction anywhere on the page.
+document.addEventListener("pointerdown", ()=>{
+  if(!tapOverlay.classList.contains("hidden")) return;
+  try{
+    if(!document.fullscreenElement && document.documentElement.requestFullscreen)
+      document.documentElement.requestFullscreen({navigationUI:"hide"});
+  }catch(e){}
+},{once:true});
+
+
+</script>
+</body>
+</html>
